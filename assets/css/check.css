@@ -14,7 +14,7 @@
 .ck-h:focus { outline: none; }
 .ck-h:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .ck-sub { margin: 0; color: var(--sub); }
-.ck-priv { margin: 16px 0 0; font-size: 14px; color: var(--sub); }
+.ck-priv { margin: 16px 0 0; font-size: 16px; color: var(--sub); }
 .ck-nojs { margin: 16px 0 0; font-size: 15px; color: var(--sub); }
 .ck-on .ck-nojs { display: none; }
 
@@ -25,14 +25,14 @@
   font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer;
 }
 .ck-areas b, .ck-areas a > b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
-.ck-areas button > span, .ck-areas a > span { display: block; margin-top: 2px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.ck-areas button > span, .ck-areas a > span { display: block; margin-top: 2px; font-size: 16px; color: var(--sub); line-height: 1.5; }
 .ck-areas button::after, .ck-areas a::after { content: "→"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--sub); }
 .ck-areas button:hover, .ck-areas a:hover { border-color: var(--ink); }
 .ck-areas button:hover::after, .ck-areas a:hover::after { color: var(--accent); }
 
 /* 진행 표시 */
 .ck-prog { margin: 0 0 20px; }
-.ck-prog__t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 8px; font-size: 14px; color: var(--sub); }
+.ck-prog__t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 8px; font-size: 16px; color: var(--sub); }
 .ck-prog__t b { color: var(--ink); font-weight: 700; }
 .ck-prog__t span { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-prog__bar { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; padding: 0; }
@@ -65,7 +65,7 @@
 .ck-urgent .btn { margin-top: 6px; }
 .ck-res__top { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 36px; align-items: start; }
 .ck-res__fig { margin: 0; }
-.ck-res__k { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--sub); }
+.ck-res__k { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--sub); }
 .ck-res__h { font-size: clamp(24px, 2.6vw, 32px); }
 .ck-res__p { margin: 12px 0 0; }
 .ck-note { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; color: var(--ink); }
@@ -76,7 +76,7 @@
 .ck-said li:first-child { border-top: 0; padding-top: 4px; }
 .ck-said__q { margin: 0; font-size: 15px; color: var(--sub); }
 .ck-said__a { margin: 2px 0 0; font-weight: 700; }
-.ck-said__up { display: inline-block; margin-left: 8px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.ck-said__up { display: inline-block; margin-left: 8px; font-size: 16px; font-weight: 600; color: var(--accent); }
 .ck-said__n { margin: 4px 0 0; font-size: 15px; color: #2B323A; }
 .ck-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; }
 .ck-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; text-decoration-color: var(--line); text-underline-offset: 6px; }
@@ -112,7 +112,7 @@
 .ck-g__nl { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .45; }
 .ck-g__hub { fill: #fff; stroke: var(--ink); stroke-width: 2.2; }
 .ck-g__dot { fill: var(--ink); }
-.ck-scale { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; font-size: 14px; line-height: 1.45; color: var(--sub); }
+.ck-scale { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; font-size: 16px; line-height: 1.45; color: var(--sub); }
 .ck-scale li { padding-top: 8px; border-top: 2px solid var(--line); }
 .ck-scale li i { font-style: normal; font-weight: 800; margin-right: 5px; color: var(--ink); }
 .ck-scale li.is-on { color: var(--ink); font-weight: 700; border-color: var(--accent); }
@@ -146,7 +146,7 @@
 .ck-d__q { margin: 0; font-weight: 700; }
 .ck-d__opts { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0 0; padding: 0; font-size: 15px; color: #2B323A; }
 .ck-pt { margin-left: 2px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-.ck-up { font-size: 14px; color: var(--sub); white-space: nowrap; }
+.ck-up { font-size: 16px; color: var(--sub); white-space: nowrap; }
 .ck-d__lv { display: grid; gap: 8px; margin: 0 0 12px; font-size: 15px; color: #2B323A; }
 .ck-d__lv b { margin-right: 6px; color: var(--ink); }
 .ck-d__extra { margin: 0 0 8px; font-size: 15px; }
@@ -162,7 +162,7 @@
 .ck-teaser__areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; border-top: 2px solid var(--ink); }
 .ck-teaser__areas a { position: relative; display: block; min-height: 44px; padding: 18px 32px 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
 .ck-teaser__areas a > b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
-.ck-teaser__areas a > span { display: block; margin-top: 2px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.ck-teaser__areas a > span { display: block; margin-top: 2px; font-size: 16px; color: var(--sub); line-height: 1.5; }
 .ck-teaser__areas a::after { content: "→"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--sub); transition: transform .25s; }
 .ck-teaser__areas a:hover > b { color: var(--accent); }
 .ck-teaser__areas a:hover::after { transform: translate(4px, -50%); color: var(--accent); }
@@ -202,7 +202,7 @@
   .ck-nav { margin-top: 14px; }
   .ck-nav [data-prev] { flex-basis: 76px; }
   .ck-nav .btn { padding-left: 10px; padding-right: 10px; }   /* '없어요 · 결과 보기'가 두 줄로 꺾이지 않게 */
-  .ck-scale { font-size: 14px; gap: 6px; }
+  .ck-scale { font-size: 16px; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ck-stage.ck-in, .ck-stage.ck-in--back { animation: none; }
@@ -229,3 +229,7 @@
    같은 폭 세 칸은 320px(칸 89px)와 768px(칸 81px)에서 '가까운 날 ⏎ 검진'으로 갈렸다(11-26). 그래도 모자라면 넘치지 않고 줄이 바뀌게 묶음은 풀어 둔다 */
 .ck-scale { grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
 .ck-scale .nw { white-space: normal; }
+
+/* 11-27 검수 높음 4: 원장 확인 전 초안 표시(자가진단 쪽 머리·홈 진입 구간) */
+.draft-note { margin: 16px 0 0; padding: 10px 14px; border: 1px solid #C9D6E3; background: var(--accent-soft); border-radius: var(--r); font-size: 16px; line-height: 1.6; color: #1F2A36; max-width: 40em; }
+.ck-teaser .draft-note { margin: 0 0 20px; }

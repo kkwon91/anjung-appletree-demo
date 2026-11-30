@@ -110,6 +110,27 @@
     });
   });
   mark();
+  // 홈 첫 화면 '오늘' 줄(11-27 검수 높음 1): 진료시간 표의 오늘 줄을 그대로 옮긴다 — 관리자 바로 반영으로 표가 바뀌어도 같은 값
+  const today = () => { const dd = document.querySelector('[data-today]'), dt = document.querySelector('[data-today-dt]'), dl = document.querySelector('dl.hours'); if (!dd || !dl) return;
+    const row = [...dl.querySelectorAll(':scope > div')].find((r) => !r.classList.contains('off') && r.querySelector('dt') && r.querySelector('dt').textContent.trim() === day);
+    dt.textContent = '오늘(' + day + ')';
+    if (!row) { dd.innerHTML = '휴진합니다. 월요일 <span class="nw">오전 9시부터</span> 진료합니다'; return; }
+    const main = row.querySelector('dd:last-child'); const smalls = [...main.querySelectorAll('small')].map((s) => s.textContent.trim());
+    const first = [...main.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim();
+    // 시각 범위·층 이름은 줄 가운데서 갈리지 않게 묶는다('오후 ⏎ 6시' 방지)
+    const esc = (s) => s.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+    const bind = (s) => esc(s).replace(/오[전후]\s\d+시(?:\s\d+분)?\s~\s(?:오[전후]\s)?\d+시(?:\s\d+분)?/g, (m) => '<span class="nw">' + m + '</span>').replace(/^(\d층|교정과)(\([^)]*\))?\s/, (m) => m.trim() + ' ');
+    dd.innerHTML = [first].concat(smalls).map(bind).join(' · ') + ' <span class="nw">(공휴일 휴진)</span>'; };
+  today();
   // 관리자 '바로 반영'(ops.js)이 표를 다시 그리면 다시 표시한다
-  if ('MutationObserver' in window) document.querySelectorAll('dl.hours').forEach((dl) => new MutationObserver(mark).observe(dl, { childList: true }));
+  if ('MutationObserver' in window) document.querySelectorAll('dl.hours').forEach((dl) => new MutationObserver(() => { mark(); today(); }).observe(dl, { childList: true }));
+})();
+
+// 글자 크게(11-27 검수 높음 2 — 원본 사이트에 있던 글자 크기 단추를 되살림). 이 브라우저에만 기억한다
+(() => {
+  const root = document.documentElement; let on = false;
+  try { on = localStorage.getItem("anjung_big") === "1"; } catch (e) {}
+  const set = (v) => { on = v; root.classList.toggle("is-big", v); document.querySelectorAll("[data-size]").forEach((b) => { b.setAttribute("aria-pressed", String(v)); b.textContent = v ? "글자 보통" : "글자 크게"; }); try { localStorage.setItem("anjung_big", v ? "1" : "0"); } catch (e) {} };
+  set(on);
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-size]"); if (b) set(!on); });
 })();
