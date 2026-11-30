@@ -896,3 +896,12 @@ html.is-big body { zoom: 1.15; }
   .mini-docs__t > span { font-size: 15px; }
   .p09__cap, .p09__cap b { font-size: 15px; }
 }
+
+/* 11-30 pro-site-learn 기준 폭: 잘하는 병원 사이트의 PC 본문은 18px 가 중간이고 16px 는 아래 끝이었다(아산·고대안암 18, 자생·우리들 20).
+   PC 폭에서만 읽는 글을 한 단계 올린다 — 휴대폰은 그대로(우수 폭 16~18 안). 머리글·바닥글·단추는 손대지 않는다 */
+@media (min-width: 1024px) {
+  main { font-size: 17px; line-height: 1.65; }
+  .prose p, .faq .a { font-size: 18px; }
+  .p04__meta, .ticks li, .defs dd, .timeline li, .nlist li, .p08__group li, .tree__fruit { font-size: 17px; }
+  .p04__sub, .doc__cv, .p06__rooms, .p12__park li, .legend li, .legend--lg li, .steps p, .cards p, .cards .ticks li, .tree__item p { font-size: 16px; }
+}
