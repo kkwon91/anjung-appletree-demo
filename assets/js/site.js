@@ -4,6 +4,8 @@
   const root = document.querySelector('[data-hero]');
   if (root) {
     const slides = [...root.querySelectorAll('.hero__slide')];
+    // 12-14 메인 시안: 글 판(.hs__txt)과 탭(.hs__tab)도 사진과 같은 번호로 넘긴다
+    const txts = [...root.querySelectorAll('.hs__txt')], tabs = [...root.querySelectorAll('[data-go]')];
     const cap = root.querySelector('.hero__cap'), cur = root.querySelector('.hero__cur'), bar = root.querySelector('.hero__line b');
     const toggle = root.querySelector('[data-act=toggle]');
     const int = +root.dataset.interval || 6500; root.style.setProperty('--int', int + 'ms');
@@ -13,17 +15,21 @@
       slides[i].classList.remove('is-on'); slides[i].setAttribute('aria-hidden', 'true');
       i = (n + slides.length) % slides.length;
       slides[i].classList.add('is-on'); slides[i].removeAttribute('aria-hidden');
-      cap.textContent = slides[i].dataset.cap || ''; cur.textContent = String(i + 1).padStart(2, '0');
-      root.classList.remove('is-run'); void bar.offsetWidth; if (playing) root.classList.add('is-run');
+      txts.forEach((t, k) => { t.classList.toggle('is-on', k === i); if (k === i) t.removeAttribute('aria-hidden'); else t.setAttribute('aria-hidden', 'true'); });
+      tabs.forEach((t, k) => { t.classList.toggle('is-on', k === i); t.setAttribute('aria-selected', String(k === i)); });
+      if (cap) cap.textContent = slides[i].dataset.cap || ''; if (cur) cur.textContent = String(i + 1).padStart(2, '0');
+      root.classList.remove('is-run'); if (bar) void bar.offsetWidth; if (playing) root.classList.add('is-run');
     };
     const run = () => { clearInterval(timer); if (playing) timer = setInterval(() => show(i + 1), int); };
     root.addEventListener('click', (e) => {
+      const go = e.target.closest('[data-go]'); if (go) { show(+go.dataset.go); run(); return; }
       const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
       if (act === 'next') show(i + 1);
       if (act === 'prev') show(i - 1);
       if (act === 'toggle') { playing = !playing; toggle.textContent = playing ? '멈춤' : '재생'; toggle.setAttribute('aria-label', playing ? '자동 넘김 멈춤' : '자동 넘김 재생'); show(i); }
       run();
     });
+    root.addEventListener('focusin', () => clearInterval(timer)); root.addEventListener('focusout', () => run());
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(timer); else run(); });
     // 손가락으로 밀어 넘기기(가로로 40px 넘게 밀면) — 세로 스크롤은 그대로(touch-action: pan-y)
     const frame = root.querySelector('.hero__frame'); let x0 = null, y0 = null;
@@ -36,6 +42,9 @@
     if (!playing) toggle.textContent = '재생';
     show(0); run();
   }
+
+  // 홈 질문: PC 는 모두 펼침, 휴대폰은 첫 질문만 펼침(답 글은 늘 HTML 안에 있다 — 12-14 메인 시안)
+  if (matchMedia('(max-width: 720px)').matches) document.querySelectorAll('[data-faq-home] details').forEach((d, k) => { if (k) d.open = false; });
 
   // P12 주소 복사
   document.querySelectorAll('.p12__copy').forEach((b) => b.addEventListener('click', async () => {
