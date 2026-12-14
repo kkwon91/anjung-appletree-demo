@@ -1084,3 +1084,11 @@ html.is-big body { zoom: 1.15; }
 .hn__rows a { display: inline-flex; align-items: center; min-height: 44px; }
 .hero h1.hs__name { max-width: none; line-height: 1.4; margin: 0 0 14px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }   /* 홈 H1 = 병원 이름(검색·AI 가 읽는 제목). 넘기는 문구는 p */
 @media (max-width: 767px) { .hero h1.hs__name { font-size: 16px; margin-bottom: 10px; } }
+/* 320~374 폭: 비급여 표 금액(150~200만원)·항목(포세린 라미네이트)·분류(보툴리눔 독소)가 칸 밖으로 — 글자 15px, 칸 여백 줄이고 금액 칸을 넓힘. 항목 이름은 낱말 사이에서 줄을 바꿈 */
+@media (max-width: 374px) {
+  .tbl { font-size: 15px; }
+  .tbl th, .tbl td { padding: 10px 3px; }
+  .tbl thead th:first-child { width: 25%; }
+  .tbl .num { width: 37%; }
+  .tbl td:not(.num) .nw, .tbl tbody th .nw { white-space: normal; }
+}
