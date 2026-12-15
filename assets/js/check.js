@@ -1,6 +1,7 @@
 // 2분 자가진단(/check/) — 불편한 곳 → 질문 다섯 개(한 화면에 하나) → '기다리지 마세요' → 결과.
 // 자료는 쪽 안 <script id="ck-data">(data/check.json 에서 근거·메모를 뺀 것), 계기판 그림은 <template id="ck-gauge">(빌드 때 그린 손그림 SVG).
-// 답은 이 변수(st) 안에만 있다 — 보내지 않고, localStorage·sessionStorage·쿠키·주소에 싣지 않는다. 추적 코드 없음.
+// 답은 이 변수(st) 안에만 있다 — 보내지 않고, localStorage·sessionStorage·쿠키·주소에 싣지 않는다.
+// 바깥에 알리는 것은 '시작했다'와 '결과를 봤다(걸린 ms)' 두 가지뿐이다(document 의 'anjung:ck' 사건 — 부위·답 없음). 받는 쪽은 assets/js/ops.js(관리자 자가진단 통계).
 // 움직임은 화면 넘김과 바늘 한 번뿐이고, prefers-reduced-motion 이면 둘 다 없이 바로 보여 준다(check.css).
 (() => {
   const root = document.querySelector('[data-ck]');
@@ -27,7 +28,8 @@
   const STEPS = 6; // 질문 다섯 + 마지막 확인 하나
 
   let st;
-  const reset = () => { st = { screen: 'area', area: null, i: 0, ans: {}, flags: {} }; };
+  const reset = () => { st = { screen: 'area', area: null, i: 0, ans: {}, flags: {}, t0: 0, told: false }; };
+  const tell = (step, ms) => { try { document.dispatchEvent(new CustomEvent('anjung:ck', { detail: { step, ms } })); } catch (e) { /* 알리지 못해도 진단은 그대로 */ } };
   reset();
   document.documentElement.classList.add('ck-on');
 
@@ -154,6 +156,7 @@
     const stage = root.firstElementChild;
     if (!first && !still()) { stage.classList.add('ck-in'); if (dir === 'back') stage.classList.add('ck-in--back'); }
     if (r) drawGauge(stage.querySelector('[data-gauge]'), r);
+    if (r && st.t0 && !st.told) { st.told = true; tell('done', Date.now() - st.t0); }
     if (live) live.textContent = r ? `결과: ${r.a.name} ${r.n}단계, ${r.lv.label}.${r.urgent.length ? ' ' + D.flags.resultH + '.' : ''}` : '';
     if (!first) {
       bringIntoView(instant);
@@ -184,7 +187,7 @@
   }
 
   // ── 움직임(누름·키보드)
-  const start = (id, instant) => { reset(); st.area = id; st.screen = 'q'; render(undefined, instant); };
+  const start = (id, instant) => { reset(); st.area = id; st.screen = 'q'; st.t0 = Date.now(); tell('start'); render(undefined, instant); };
   const next = () => {
     const a = AREA[st.area];
     if (st.screen === 'q') { if (st.ans[a.questions[st.i].id] == null) return; if (st.i < a.questions.length - 1) st.i += 1; else st.screen = 'flags'; }

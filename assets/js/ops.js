@@ -7,7 +7,12 @@ window.SITE_OPS = {"url":"","site":"anjung","demo":true};
    2) 상담 신청: 데모 모드에서는 화면 안내('데모 화면이라 접수되지 않습니다')는 그대로 두고, 이 브라우저에 시험 신청 사본만 남긴다
       (관리자 상담 목록에 '시험'으로 보인다). 운영 모드에서는 사이트 운영 서버 규약 {a:'inq', site, data:{kind:'consult', …}} 로 보내고,
       서버가 저장했다고 답한 뒤에만 '접수했습니다'라고 쓴다.
-   3) 방문 기록(사이트 운영 서버 방문 기록 규약 — '준비됨'): 데모(demo:true → body.is-demo)·이 PC 미리보기·?gm=off·로봇·다른 화면 안에서는 아무것도 보내지 않는다. */
+   3) 방문 기록(사이트 운영 서버 방문 기록 규약 — '준비됨'): 데모(demo:true → body.is-demo)·이 PC 미리보기·?gm=off·로봇·다른 화면 안에서는 아무것도 보내지 않는다.
+   4) 팝업(관리자 '팝업'): 작은 카드 하나 — PC 오른쪽 아래(폭 300px), 휴대폰 화면 아래. 닫기 · 오늘 하루 보지 않기(이 브라우저에 날짜만). 켜진 팝업이 없으면 아무것도 그리지 않는다.
+   5) 홍보 링크: 주소에 utm_source·utm_medium·utm_campaign·utm_content 가 있으면 이 탭에 기억했다가(sessionStorage) 같은 탭의 상담 신청에 함께 싣는다.
+   6) 자가진단: check.js 가 알리는 '시작'·'결과 봄(걸린 ms)'만 받는다(부위·답 없음). 30초 안에 끝난 것은 시험(q), 같은 탭이 10분 안에 다시 한 것은 다시 함(rp)으로 표시.
+      데모: 이 브라우저에 {때, 표시}만 남겨 관리자 '자가진단 통계'가 센다 / 운영: 방문 번호 없이 sc_start·sc_done 으로 따로 보낸다.
+      결과를 본 같은 탭에서 상담을 신청하면 신청에 '자가진단 결과를 본 뒤 신청' 표시만 붙인다(답은 붙이지 않는다). */
 (function () {
   'use strict';
   var w = window, d = document;
@@ -82,10 +87,47 @@ window.SITE_OPS = {"url":"","site":"anjung","demo":true};
     });
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // 팝업 — 작은 카드 하나(여러 개면 카드 안에서 넘김). 첫 화면 본문을 가리는 큰 창은 쓰지 않는다
+  var POP_SKIP = 'anjung_pop_skip';
+  function relRoot() { var l = d.querySelector('link[rel=stylesheet][href*="assets/css/site.css"]'); return l ? l.getAttribute('href').replace('assets/css/site.css', '') : ''; }
+  function drawPopup(p) {
+    var items = (p && p.items || []).filter(function (x) {
+      var t = today();
+      return x && x.on && x.title && !(x.start && t < x.start) && !(x.end && t > x.end) && (x.where === 'all' || relRoot() === '');   // 첫 화면 = 상대 주소 앞붙이가 없는 쪽
+    });
+    if (!items.length) return;
+    try { if (w.localStorage.getItem(POP_SKIP) === today()) return; } catch (e) { /* 기억 못 하면 띄운다 */ }
+    var rel = relRoot(), i = 0;
+    var st = el('style'); st.textContent =
+      '.ops-pop{position:fixed;right:24px;bottom:64px;z-index:34;width:300px;max-width:calc(100% - 24px);background:#fff;border:1px solid #C9CED5;border-radius:3px;color:#111418;font-size:15px;line-height:1.5}' +
+      '.ops-pop img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:3px 3px 0 0}' +
+      '.ops-pop__b{display:grid;gap:2px;padding:12px 14px}.ops-pop__b b{font-weight:800}.ops-pop__b span{color:#5B6470;font-size:14px}.ops-pop__b a{color:#0870C0;font-weight:700;text-underline-offset:3px;justify-self:start;min-height:32px;display:inline-flex;align-items:center}' +
+      '.ops-pop__f{display:flex;border-top:1px solid #E3E6EA}.ops-pop__f button{flex:1;min-height:40px;background:#fff;border:0;font:inherit;font-size:14px;color:#5B6470;cursor:pointer}.ops-pop__f button+button{border-left:1px solid #E3E6EA;color:#111418;font-weight:700}' +
+      '.ops-pop__n{display:flex;align-items:center;gap:4px;font-size:13px;color:#5B6470;padding:0 14px 10px}.ops-pop__n button{min-width:32px;min-height:32px;background:#fff;border:1px solid #E3E6EA;border-radius:3px;cursor:pointer}' +
+      '@media (max-width:767px){.ops-pop{left:12px;right:12px;width:auto;max-width:none;bottom:calc(74px + env(safe-area-inset-bottom))}.ops-pop__m{display:grid;grid-template-columns:72px 1fr}.ops-pop img{width:72px;height:100%;min-height:72px;aspect-ratio:auto;border-radius:3px 0 0 0}.ops-pop__b{padding:10px 12px}}';
+    d.head.appendChild(st);
+    var box = el('aside', 'ops-pop'); box.setAttribute('aria-label', '병원 안내');
+    function paint() {
+      var x = items[i], href = x.link ? (/^https?:\/\//.test(x.link) ? x.link : rel + x.link) : '';
+      box.innerHTML = '<div class="ops-pop__m">' + (x.kind === 'image' && x.img ? '<img src="' + esc(/^https:\/\//.test(x.img) ? x.img : rel + x.img) + '" alt="' + esc(x.alt || '') + '" loading="lazy">' : '') +
+        '<div class="ops-pop__b"><b>' + esc(x.title) + '</b>' + (x.text ? '<span>' + esc(x.text) + '</span>' : '') + (href ? '<a href="' + esc(href) + '"' + (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(x.linkText || '자세히 보기') + '</a>' : '') + '</div></div>' +
+        (items.length > 1 ? '<div class="ops-pop__n"><button type="button" data-pop="prev" aria-label="앞 안내">‹</button><span>' + (i + 1) + ' / ' + items.length + '</span><button type="button" data-pop="next" aria-label="다음 안내">›</button></div>' : '') +
+        '<div class="ops-pop__f"><button type="button" data-pop="today">오늘 하루 보지 않기</button><button type="button" data-pop="close">닫기</button></div>';
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pop]'); if (!b) return;
+      var k = b.getAttribute('data-pop');
+      if (k === 'prev' || k === 'next') { i = (i + (k === 'next' ? 1 : items.length - 1)) % items.length; paint(); return; }
+      if (k === 'today') { try { w.localStorage.setItem(POP_SKIP, today()); } catch (er) { /* 이번만 닫힘 */ } }
+      box.remove();
+    });
+    paint();
+    d.body.appendChild(box);
+  }
   var drawn = false;
-  function draw(cfg) { if (drawn || !cfg) return; drawn = true; drawNotice(cfg.notice); drawHours(cfg.hours); }
+  function draw(cfg) { if (drawn || !cfg) return; drawn = true; drawNotice(cfg.notice); drawHours(cfg.hours); drawPopup(cfg.popup); }
   if (!LIVE) {
-    draw({ notice: lsGet('notice'), hours: lsGet('hours') });
+    draw({ notice: lsGet('notice'), hours: lsGet('hours'), popup: lsGet('popup') });
   } else if (w.fetch) {
     var CK = 'anjung_live_cfg';
     var c = null; try { c = JSON.parse(w.sessionStorage.getItem(CK) || 'null'); } catch (e) { c = null; }
@@ -93,12 +135,23 @@ window.SITE_OPS = {"url":"","site":"anjung","demo":true};
     if (!c || Date.now() - c.t > 60000) {
       w.fetch(OPS.url + '?a=cfg&site=' + encodeURIComponent(OPS.site), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j || !j.ok) return;
-        var cfg = { notice: j.notice || null, hours: j.hours || null };
+        var cfg = { notice: j.notice || null, hours: j.hours || null, popup: j.popup || null };
         try { w.sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), cfg: cfg })); } catch (e) { /* 기억 못 해도 그린다 */ }
         draw(cfg);
       }).catch(function () { /* 미리 만든 화면 그대로 */ });
     }
   }
+
+  // ── 5) 홍보 링크 꼬리표 — 이 탭에만 기억(같은 탭에서 신청하면 싣는다)
+  var UTM_K = 'anjung_ops_utm', CK_K = 'anjung_ops_ck';
+  function ssGet(k) { try { return w.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { w.sessionStorage.setItem(k, v); } catch (e) { /* 기억 못 함 */ } }
+  (function () {
+    var q = {}, any = false;
+    ['source', 'medium', 'campaign', 'content'].forEach(function (k) { var m = new RegExp('[?&]utm_' + k + '=([^&#]*)').exec(location.search); if (m) { var v = decodeURIComponent(m[1].replace(/\+/g, ' ')).toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 60); if (v) { q['utm_' + k] = v; any = true; } } });
+    if (any) ssSet(UTM_K, JSON.stringify(q));
+  })();
+  function utmNow() { try { return JSON.parse(ssGet(UTM_K) || 'null'); } catch (e) { return null; } }
 
   // ── 2) 상담 신청 ─────────────────────────────────────────────────────────────
   function valid(f) { return f.name && f.name.value.trim() && f.tel && /^[0-9-]{9,13}$/.test(f.tel.value.trim()) && f.agree && f.agree.checked; }
@@ -113,7 +166,10 @@ window.SITE_OPS = {"url":"","site":"anjung","demo":true};
       // 데모: 화면 안내는 site.js 가 그대로 쓴다. 같은 브라우저의 관리자 데모가 볼 수 있게 사본만 남긴다.
       try {
         var list = JSON.parse(w.localStorage.getItem('anjung_admin_demo_leads') || '[]');
-        list.push({ id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), name: lead.name, phone: lead.phone, time: lead.time, page: lead.page, form: lead.form, status: '신규', memo: '', test: true });
+        var rec = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), name: lead.name, phone: lead.phone, time: lead.time, page: lead.page, form: lead.form, status: '신규', memo: '', test: true };
+        if (utmNow()) rec.utm = utmNow();
+        if (ssGet(CK_K)) rec.ck = true;
+        list.push(rec);
         w.localStorage.setItem('anjung_admin_demo_leads', JSON.stringify(list.slice(-200)));
       } catch (err) { /* 저장소를 못 쓰면 사본 없음 */ }
       return;
@@ -122,7 +178,7 @@ window.SITE_OPS = {"url":"","site":"anjung","demo":true};
     e.preventDefault(); e.stopImmediatePropagation();
     var msg = f.querySelector('.msg'), btn = f.querySelector('[type=submit]');
     if (btn) btn.disabled = true;
-    w.fetch(OPS.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', body: JSON.stringify({ a: 'inq', site: OPS.site, data: { kind: 'consult', name: lead.name, phone: lead.phone, time: lead.time, page: lead.page, src: lead.form, test: OPS.demo !== false ? 1 : 0 } }) })
+    w.fetch(OPS.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', body: JSON.stringify({ a: 'inq', site: OPS.site, data: { kind: 'consult', name: lead.name, phone: lead.phone, time: lead.time, page: lead.page, src: lead.form, test: OPS.demo !== false ? 1 : 0, utm: utmNow() || undefined, selfcheck: ssGet(CK_K) ? '결과를 본 뒤 신청' : undefined } }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (!j || j.ok !== true) throw new Error('fail');
         if (msg) msg.textContent = '상담 신청을 받았습니다. 전화로 연락드리겠습니다.';
@@ -179,4 +235,26 @@ window.SITE_OPS = {"url":"","site":"anjung","demo":true};
     w.addEventListener('pagehide', out);
     d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden') out(); });
   }
+
+  // ── 6) 자가진단(부위·답 없이 시작·결과 봄만) ──────────────────────────────────────────
+  d.addEventListener('anjung:ck', function (e) {
+    var x = e.detail || {}, now = Date.now(), mark = {};
+    if (x.step === 'done') {
+      var last = Number(ssGet('anjung_ops_ck_t')) || 0;
+      if ((Number(x.ms) || 0) < 30000) mark.q = 1;
+      else if (last && now - last < 600000) mark.rp = 1;
+      if (!mark.q) { ssSet('anjung_ops_ck_t', String(now)); ssSet(CK_K, '1'); }
+    } else if (x.step !== 'start') return;
+    if (!LIVE) {
+      try {
+        var list = JSON.parse(w.localStorage.getItem('anjung_admin_demo_ck') || '[]');
+        list.push(Object.assign({ t: new Date(now).toISOString(), e: x.step === 'start' ? 's' : 'd' }, mark));
+        w.localStorage.setItem('anjung_admin_demo_ck', JSON.stringify(list.slice(-300)));
+      } catch (er) { /* 저장소를 못 쓰면 세지 않음 */ }
+      return;
+    }
+    if (!on) return;
+    // 방문 번호 없이 따로 보낸다(방문 기록과 잇지 않는다)
+    try { w.fetch(OPS.url, { method: 'POST', body: JSON.stringify({ a: 'ev', site: OPS.site, events: [{ t: new Date(now).toISOString(), e: x.step === 'start' ? 'sc_start' : 'sc_done', s: '', p: '/check/', x: x.step === 'done' ? mark : undefined }] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', keepalive: true }).catch(function () { /* 통계만 빠짐 */ }); } catch (er) { /* 통계만 빠짐 */ }
+  });
 })();
